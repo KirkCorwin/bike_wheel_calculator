@@ -50,16 +50,16 @@ export type ClearanceMeasurements = {
 };
 
 export type FrontClearanceMeasurements = {
-  limitingVerticalClearanceMm: number;
   forkCrownSpacingMm: number;
   spacing10MmBelowCrownMm: number;
   spacing30MmBelowCrownMm: number;
 };
 
 export type RearClearanceMeasurements = {
-  limitingVerticalClearanceMm: number;
-  bridgeDistanceMm: number;
-  stayWidthMm: number;
+  bbBridgeSegmentDistanceMm: number;
+  currentNearestLimiterDistanceMm: number;
+  limitingConnectPointWidthMm: number;
+  currentCenterClearancePerSideMm: number;
 };
 
 export type PedalMeasurements = {
@@ -78,10 +78,21 @@ export type PedalMeasurements = {
 export type SurfaceType = "smooth" | "mixed" | "rough";
 export type TireSetupType = "tubeless" | "tube";
 export type RidingPriority = "speed" | "balanced" | "comfort";
+export type WeightInputUnit = "kg" | "lbs";
+export type WeightDistributionPreset =
+  | "touring_38_62"
+  | "cruiser_42_58"
+  | "mtb_46_5_53_5"
+  | "gravel_47_53"
+  | "road_48_52"
+  | "tri_50_50"
+  | "custom";
 
 export type PressureModel = {
   riderWeightKg: number;
   bikeAndGearWeightKg: number;
+  weightInputUnit: WeightInputUnit;
+  weightDistributionPreset: WeightDistributionPreset;
   frontWeightDistributionPct: number;
   surfaceType: SurfaceType;
   tireSetup: TireSetupType;

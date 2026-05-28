@@ -1,6 +1,5 @@
 import { calculateTrailMm } from "../../lib/geometry/trail";
 import { computeTireDimensions } from "../../lib/geometry/tireDimensions";
-import { recommendStemDeltaMm } from "../../lib/geometry/stemRecommendation";
 import { formatSignedMm, round1 } from "../../lib/units";
 import { useMeasurements } from "../../state/measurementsStore";
 import ResultsPanel from "../shared/ResultsPanel";
@@ -18,10 +17,10 @@ export default function TrailTab() {
     <section className="tab-content">
       <div className="left-pane">
         <h3>Trail output by active tire</h3>
+        <p>Pneumatic trail is not included in this model yet (mechanical trail only).</p>
         {state.tires.map((tire, index) => {
           if (!tire.isActive || !computed[index].isUsable) return null;
           const delta = trailValues[index] - baselineTrail;
-          const stem = recommendStemDeltaMm(delta);
           return (
             <ResultsPanel
               key={tire.id}
@@ -29,7 +28,6 @@ export default function TrailTab() {
               lines={[
                 `Trail: ${round1(trailValues[index])} mm`,
                 `Delta vs Tire A: ${formatSignedMm(delta)}`,
-                `Stem placeholder: ${formatSignedMm(stem)}`,
               ]}
             />
           );

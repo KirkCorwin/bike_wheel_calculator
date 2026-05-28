@@ -3,7 +3,7 @@ export default function ResultsPanel({
   lines,
   color,
 }: {
-  title: string;
+  title: React.ReactNode;
   lines: string[];
   color?: string;
 }) {
@@ -14,9 +14,15 @@ export default function ResultsPanel({
         {title}
       </h4>
       <ul>
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
+        {lines.map((line) =>
+          line.startsWith("__SECTION__ ") ? (
+            <li key={line} className="results-section-break">
+              {line.replace("__SECTION__ ", "")}
+            </li>
+          ) : (
+            <li key={line}>{line}</li>
+          ),
+        )}
       </ul>
     </aside>
   );

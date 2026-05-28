@@ -36,21 +36,22 @@ export default function RolloverAngleTab() {
         pressurePsi: rearPsi,
         casingFactor: state.rolloverModel.casingFactor,
       });
-      const combined = front.bumpAbsorptionScore * frontFraction + rear.bumpAbsorptionScore * rearFraction;
-      return { tire, dims, front, rear, combined, frontPsi, rearPsi };
+      return { tire, dims, front, rear, frontPsi, rearPsi };
     })
     .filter((row): row is NonNullable<typeof row> => row !== null);
 
   return (
     <section className="tab-content">
       <div className="left-pane">
-        <h3>Rollover + bump absorption</h3>
+        <h3>Rollover angle</h3>
+        <p style={{ background: "#fef3c7", border: "1px solid #f59e0b", padding: "0.5rem 0.7rem", fontWeight: 700 }}>
+          UNDER CONSTRUCTION
+        </p>
         <p>
-          Uses edge-approach geometry plus pressure/contact-patch compliance to estimate bump absorption.
-          Lower approach angle and longer patch length increase score.
+          Uses geometric edge-approach math for rollover and reports pressure-dependent patch dimensions separately.
         </p>
         <label className="field">
-          <span>Obstacle height (mm)</span>
+          <span>Bump height (mm)</span>
           <input
             type="number"
             value={state.rolloverModel.obstacleHeightMm}
@@ -83,13 +84,10 @@ export default function RolloverAngleTab() {
             <h4>{row.tire.label}</h4>
             <ul>
               <li>Approach angle: Front {round1(row.front.approachAngleDeg)} deg, Rear {round1(row.rear.approachAngleDeg)} deg</li>
+              <li>Tangent angle at bump contact: Front {round1(row.front.contactTangentAngleDeg)} deg, Rear {round1(row.rear.contactTangentAngleDeg)} deg</li>
+              <li>Total rolling diameter: {round1(row.dims.outerDiameterMm)} mm</li>
               <li>Patch @ pressure: Front {round1(row.front.contactPatchAreaCm2)} cm² ({round1(row.front.contactPatchLengthCm)}x{round1(row.front.contactPatchWidthCm)} cm @ {round1(row.frontPsi)} psi)</li>
               <li>Patch @ pressure: Rear {round1(row.rear.contactPatchAreaCm2)} cm² ({round1(row.rear.contactPatchLengthCm)}x{round1(row.rear.contactPatchWidthCm)} cm @ {round1(row.rearPsi)} psi)</li>
-              <li>Bump absorption score: Front {round1(row.front.bumpAbsorptionScore)}, Rear {round1(row.rear.bumpAbsorptionScore)}, Combined {round1(row.combined)}</li>
-              <li>
-                Risk band:{" "}
-                {row.combined >= 75 ? "Low rollover impact risk" : row.combined >= 50 ? "Moderate rollover impact risk" : "Higher rollover impact risk"}
-              </li>
               {!row.front.isRollable || !row.rear.isRollable ? (
                 <li>Warning: obstacle height approaches/exceeds tire radius; normal rollover assumptions break down.</li>
               ) : null}
@@ -107,8 +105,9 @@ export default function RolloverAngleTab() {
               key={`rollover-${row.tire.id}`}
               radiusMm={row.dims.radiusMm}
               obstacleHeightMm={state.rolloverModel.obstacleHeightMm}
-              patchLengthCm={row.front.contactPatchLengthCm}
-              patchWidthCm={row.front.contactPatchWidthCm}
+              approachAngleDeg={row.front.approachAngleDeg}
+              tangentAngleDeg={row.front.contactTangentAngleDeg}
+              outerDiameterMm={row.dims.outerDiameterMm}
               color={row.tire.color}
               label={row.tire.label}
             />

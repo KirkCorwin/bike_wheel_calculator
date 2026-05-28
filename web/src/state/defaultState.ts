@@ -26,12 +26,12 @@ export const defaultMeasurementsState: MeasurementsState = {
   },
   tires: defaultTires,
   clearanceRear: {
-    limitingVerticalClearanceMm: 12,
-    bridgeDistanceMm: 200,
-    stayWidthMm: 64,
+    bbBridgeSegmentDistanceMm: 12,
+    currentNearestLimiterDistanceMm: 12,
+    limitingConnectPointWidthMm: 64,
+    currentCenterClearancePerSideMm: 6,
   },
   clearanceFront: {
-    limitingVerticalClearanceMm: 12,
     forkCrownSpacingMm: 62,
     spacing10MmBelowCrownMm: 60,
     spacing30MmBelowCrownMm: 58,
@@ -51,6 +51,8 @@ export const defaultMeasurementsState: MeasurementsState = {
   pressureModel: {
     riderWeightKg: 78,
     bikeAndGearWeightKg: 11,
+    weightInputUnit: "kg",
+    weightDistributionPreset: "cruiser_42_58",
     frontWeightDistributionPct: 44,
     surfaceType: "mixed",
     tireSetup: "tubeless",

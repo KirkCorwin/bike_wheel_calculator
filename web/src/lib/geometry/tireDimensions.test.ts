@@ -15,8 +15,8 @@ describe("tireDimensions helpers", () => {
   });
 
   it("computes expected section area", () => {
-    const section = computeTireSectionMetrics(678, 622); // diameter diff 56 -> r 28
-    expect(section.sectionAreaMm2).toBeCloseTo(Math.PI * 28 * 28, 5);
+    const section = computeTireSectionMetrics(678, 622); // diameter diff 56 -> section diameter 28 -> r 14
+    expect(section.sectionAreaMm2).toBeCloseTo(Math.PI * 14 * 14, 5);
     expect(section.sectionAreaCm2).toBeCloseTo(section.sectionAreaMm2 / 100, 5);
   });
 
@@ -25,6 +25,8 @@ describe("tireDimensions helpers", () => {
       {
         riderWeightKg: 60,
         bikeAndGearWeightKg: 9,
+        weightInputUnit: "kg",
+        weightDistributionPreset: "cruiser_42_58",
         frontWeightDistributionPct: 44,
         surfaceType: "mixed",
         tireSetup: "tubeless",
@@ -37,6 +39,8 @@ describe("tireDimensions helpers", () => {
       {
         riderWeightKg: 95,
         bikeAndGearWeightKg: 12,
+        weightInputUnit: "kg",
+        weightDistributionPreset: "cruiser_42_58",
         frontWeightDistributionPct: 44,
         surfaceType: "mixed",
         tireSetup: "tubeless",
@@ -49,10 +53,12 @@ describe("tireDimensions helpers", () => {
     expect(heavy.frontPsiMin).toBeGreaterThan(light.frontPsiMin);
   });
 
-  it("matches A≈F/P contact patch behavior with tire-width footprint", () => {
+  it("matches A≈F/P area while using diameter-sensitive chord length", () => {
     const pressureModel = {
       riderWeightKg: 80,
       bikeAndGearWeightKg: 10,
+      weightInputUnit: "kg" as const,
+      weightDistributionPreset: "cruiser_42_58" as const,
       frontWeightDistributionPct: 45,
       surfaceType: "mixed" as const,
       tireSetup: "tubeless" as const,
@@ -73,12 +79,15 @@ describe("tireDimensions helpers", () => {
     const expectedAreaCm2 = (frontLoadN / frontPressurePa) * 1.08 * 10000;
 
     expect(patch.frontAreaCm2).toBeCloseTo(expectedAreaCm2, 0);
-    expect(patch.frontWidthCm).toBeCloseTo(tireWidthMm / 10, 1);
-    expect(patch.frontLengthCm).toBeCloseTo(patch.frontAreaCm2 / patch.frontWidthCm, 1);
+    expect(patch.frontLengthCm).toBeGreaterThan(3);
+    expect(patch.frontLengthCm).toBeLessThan(18);
+    expect(patch.frontWidthCm).toBeGreaterThan(0.9);
+    expect(patch.frontWidthCm).toBeLessThan(tireWidthMm / 10);
+    expect((patch.frontDropMm / tireWidthMm) * 100).toBeGreaterThan(8);
+    expect((patch.frontDropMm / tireWidthMm) * 100).toBeLessThan(30);
     expect(patch.frontAreaCm2).toBeGreaterThan(8);
     expect(patch.frontAreaCm2).toBeLessThan(25);
-    expect(patch.frontWidthCm).toBeGreaterThan(2);
-    expect(patch.frontLengthCm).toBeGreaterThan(patch.frontWidthCm * 0.9);
+    expect(patch.frontLengthCm).toBeGreaterThan(patch.frontWidthCm);
   });
 
   it("applies psi rounding policy", () => {
@@ -86,6 +95,8 @@ describe("tireDimensions helpers", () => {
       {
         riderWeightKg: 80,
         bikeAndGearWeightKg: 10,
+        weightInputUnit: "kg",
+        weightDistributionPreset: "cruiser_42_58",
         frontWeightDistributionPct: 45,
         surfaceType: "mixed",
         tireSetup: "tubeless",
@@ -103,5 +114,30 @@ describe("tireDimensions helpers", () => {
     expect(rounded.frontPsiMax).toBe(29.5);
     expect(rounded.rearPsiMin).toBe(34);
     expect(rounded.rearPsiMax).toBe(36);
+  });
+
+  it("gives larger-wheel footprint a wider shape at equal psi and width", () => {
+    const pressureModel = {
+      riderWeightKg: 80,
+      bikeAndGearWeightKg: 10,
+      weightInputUnit: "kg" as const,
+      weightDistributionPreset: "cruiser_42_58" as const,
+      frontWeightDistributionPct: 45,
+      surfaceType: "mixed" as const,
+      tireSetup: "tubeless" as const,
+      ridingPriority: "balanced" as const,
+      highPrecisionPsi: false,
+    };
+    const fixedPressure = {
+      frontPsiMin: 22,
+      frontPsiMax: 22,
+      rearPsiMin: 22,
+      rearPsiMax: 22,
+    };
+    const tireWidthMm = 50;
+    const patch26 = estimateContactPatch(pressureModel, 659, tireWidthMm, fixedPressure);
+    const patch36 = estimateContactPatch(pressureModel, 887, tireWidthMm, fixedPressure);
+    expect(patch36.frontWidthCm).toBeGreaterThan(patch26.frontWidthCm);
+    expect(patch36.frontAreaCm2).toBeGreaterThanOrEqual(patch26.frontAreaCm2);
   });
 });

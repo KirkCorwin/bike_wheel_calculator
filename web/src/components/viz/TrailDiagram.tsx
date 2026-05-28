@@ -26,7 +26,6 @@ export default function TrailDiagram({ values, htaDeg, forkOffsetMm }: Props) {
   const sinHta = Math.sin(htaRad);
   const cosHta = Math.cos(htaRad);
   const mmToPx = TRAIL_VIZ.geometryScalePxPerMm;
-  const forkOffsetPx = forkOffsetMm * mmToPx;
 
   return (
     <svg className="viz" viewBox={TRAIL_VIZ.viewBox} aria-label="Trail geometry">
@@ -41,18 +40,18 @@ export default function TrailDiagram({ values, htaDeg, forkOffsetMm }: Props) {
         const trailPx = value.trailMm * mmToPx;
         const axisGroundX = wheelX - trailPx;
         const axisXAtAxle = axisGroundX - (TRAIL_VIZ.groundY - axleY) / Math.max(tanHta, 0.2);
+        const offsetPx = forkOffsetMm * mmToPx;
         const steeringAxisLength = (TRAIL_VIZ.groundY - TRAIL_VIZ.steeringAxisTopY) / Math.max(sinHta, 0.2);
         const axisTopX = axisGroundX - steeringAxisLength * cosHta;
+        const offsetEndX = axisXAtAxle + offsetPx * sinHta;
+        const offsetEndY = axleY - offsetPx * cosHta;
+        const contactArrowStartX = wheelX + 26;
+        const contactArrowStartY = TRAIL_VIZ.groundY - 24;
+        const contactArrowEndX = wheelX + 5;
+        const contactArrowEndY = TRAIL_VIZ.groundY - 4;
 
         return (
           <g key={value.label}>
-            <circle
-              cx={wheelX}
-              cy={axleY}
-              r={radius}
-              fill={`${value.color}${VIZ_COLORS.tireFillAlpha}`}
-              stroke={value.color}
-            />
             <line
               x1={axisTopX}
               y1={TRAIL_VIZ.steeringAxisTopY}
@@ -60,15 +59,18 @@ export default function TrailDiagram({ values, htaDeg, forkOffsetMm }: Props) {
               y2={TRAIL_VIZ.groundY}
               stroke={value.color}
             />
+            <text x={axisTopX - 6} y={TRAIL_VIZ.steeringAxisTopY - 6} fill={value.color}>
+              steering axis
+            </text>
             <line
               x1={axisXAtAxle}
               y1={axleY}
-              x2={wheelX}
-              y2={axleY}
+              x2={offsetEndX}
+              y2={offsetEndY}
               stroke={value.color}
               strokeDasharray="4 3"
             />
-            <text x={(axisXAtAxle + wheelX) / 2 - 15} y={axleY + TRAIL_VIZ.offsetLabelDy} fill={value.color}>
+            <text x={(axisXAtAxle + offsetEndX) / 2 - 15} y={(axleY + offsetEndY) / 2 + TRAIL_VIZ.offsetLabelDy} fill={value.color}>
               offset {forkOffsetMm.toFixed(0)} mm
             </text>
             <line
@@ -93,6 +95,24 @@ export default function TrailDiagram({ values, htaDeg, forkOffsetMm }: Props) {
               y2={TRAIL_VIZ.groundY + TRAIL_VIZ.contactTickHeightPx}
               stroke={value.color}
             />
+            <line x1={contactArrowStartX} y1={contactArrowStartY} x2={contactArrowEndX} y2={contactArrowEndY} stroke={value.color} />
+            <line
+              x1={contactArrowEndX}
+              y1={contactArrowEndY}
+              x2={contactArrowEndX + 7}
+              y2={contactArrowEndY}
+              stroke={value.color}
+            />
+            <line
+              x1={contactArrowEndX}
+              y1={contactArrowEndY}
+              x2={contactArrowEndX}
+              y2={contactArrowEndY + 7}
+              stroke={value.color}
+            />
+            <text x={contactArrowStartX + 4} y={contactArrowStartY - 4} fill={value.color}>
+              contact patch
+            </text>
             <text
               x={(axisGroundX + wheelX) / 2 - 18}
               y={TRAIL_VIZ.groundY + TRAIL_VIZ.trailLabelDy}

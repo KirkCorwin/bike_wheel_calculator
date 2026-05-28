@@ -106,7 +106,8 @@ export function computeTireDimensions(slot: TireSlot, wheelSizes: WheelSize[]): 
 }
 
 export function computeTireSectionMetrics(outerDiameterMm: number, bsdMm: number): TireSectionMetrics {
-  const sectionDiameterMm = Math.max(outerDiameterMm - bsdMm, 0);
+  // Tire section "tube" diameter is half the OD-BSD difference.
+  const sectionDiameterMm = Math.max((outerDiameterMm - bsdMm) / 2, 0);
   const sectionRadiusMm = sectionDiameterMm / 2;
   const sectionAreaMm2 = Math.PI * sectionRadiusMm * sectionRadiusMm;
   return {
@@ -136,26 +137,46 @@ export function estimatePressureRangePsi(
   tireWidthMm: number,
 ): PressureEstimate {
   const totalMassKg = pressureModel.riderWeightKg + pressureModel.bikeAndGearWeightKg;
-  const massFactor = (totalMassKg - 80) * 0.45;
-  const widthFactor = (tireWidthMm - 30) * -0.52;
-  const setupFactor = pressureModel.tireSetup === "tube" ? 3 : 0;
+  const frontFraction = clamp(pressureModel.frontWeightDistributionPct / 100, 0.3, 0.7);
+  const rearFraction = 1 - frontFraction;
+  const g = 9.80665;
+  const nToLbf = 0.2248089431;
+  const wheelLoadLbf = {
+    front: totalMassKg * g * frontFraction * nToLbf,
+    rear: totalMassKg * g * rearFraction * nToLbf,
+  };
+  // Breakpoint pressure model: pressure tracks wheel load and measured width,
+  // then gets adjusted by surface roughness and setup constraints.
+  const widthExponent = 1.35;
+  const baseConstant = 60;
+  const widthAdjustment = clamp((tireWidthMm - 28) / 60, -0.2, 0.6);
+  const setupFactor = pressureModel.tireSetup === "tube" ? 1.06 : 1;
   const surfaceFactor =
-    pressureModel.surfaceType === "smooth" ? 2 : pressureModel.surfaceType === "rough" ? -4 : 0;
+    pressureModel.surfaceType === "smooth" ? 1.08 : pressureModel.surfaceType === "rough" ? 0.88 : 1;
   const priorityFactor =
     pressureModel.ridingPriority === "speed"
-      ? 2
+      ? 1.04
       : pressureModel.ridingPriority === "comfort"
-      ? -3
-      : 0;
-
-  const rearCenter = clamp(48 + massFactor + widthFactor + setupFactor + surfaceFactor + priorityFactor, 14, 90);
-  const frontCenter = clamp(rearCenter - 4, 12, 84);
-  const rangeHalf = 2;
+        ? 0.96
+        : 1;
+  const widthTerm = Math.pow(Math.max(tireWidthMm, 18), widthExponent);
+  const centerPressurePsi = {
+    front:
+      (baseConstant * wheelLoadLbf.front) /
+      Math.max(widthTerm, 1),
+    rear:
+      (baseConstant * wheelLoadLbf.rear) /
+      Math.max(widthTerm, 1),
+  };
+  const multiplier = (1 - widthAdjustment * 0.05) * setupFactor * surfaceFactor * priorityFactor;
+  const frontCenter = clamp(centerPressurePsi.front * multiplier, 10, 95);
+  const rearCenter = clamp(centerPressurePsi.rear * multiplier, 10, 95);
+  const rangeHalf = 1.5;
   return {
-    frontPsiMin: clamp(frontCenter - rangeHalf, 10, 90),
-    frontPsiMax: clamp(frontCenter + rangeHalf, 10, 90),
-    rearPsiMin: clamp(rearCenter - rangeHalf, 10, 90),
-    rearPsiMax: clamp(rearCenter + rangeHalf, 10, 90),
+    frontPsiMin: clamp(frontCenter - rangeHalf, 10, 95),
+    frontPsiMax: clamp(frontCenter + rangeHalf, 10, 95),
+    rearPsiMin: clamp(rearCenter - rangeHalf, 10, 95),
+    rearPsiMax: clamp(rearCenter + rangeHalf, 10, 95),
   };
 }
 
@@ -179,6 +200,30 @@ export function formatRoundedPressureRange(
 
 /** Casing adds slightly to real footprint vs idealized F/P (see NYVelocity contact-patch notes). */
 const CONTACT_PATCH_CASING_FACTOR = 1.08;
+const EFFECTIVE_WIDTH_FACTOR = 0.5;
+const REFERENCE_TIRE_RADIUS_M = 0.33;
+
+function solveDropForArea(areaM2: number, tireRadiusM: number, effectiveWidthM: number, maxDropM: number): number {
+  const areaForDrop = (dropM: number): number => {
+    const chordLengthM = 2 * Math.sqrt(Math.max(0, 2 * tireRadiusM * dropM - dropM * dropM));
+    return chordLengthM * effectiveWidthM;
+  };
+
+  let low = 0;
+  let high = Math.max(maxDropM, 0.001);
+  const maxArea = areaForDrop(high);
+  if (areaM2 >= maxArea) return high;
+
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    if (areaForDrop(mid) < areaM2) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return (low + high) / 2;
+}
 
 export function estimateContactPatch(
   pressureModel: PressureModel,
@@ -197,19 +242,25 @@ export function estimateContactPatch(
   const frontPressurePa = psiToPa((pressure.frontPsiMin + pressure.frontPsiMax) / 2);
   const rearPressurePa = psiToPa((pressure.rearPsiMin + pressure.rearPsiMax) / 2);
   const tireRadiusM = Math.max(outerDiameterMm / 2000, 0.1);
-  const contactWidthM = clamp(tireWidthMm / 1000, 0.018, 0.12);
+  const sectionHeightM = Math.max(tireWidthMm / 1000, 0.018);
+  const radiusNormalized = clamp((tireRadiusM - REFERENCE_TIRE_RADIUS_M) / 0.25, -0.4, 0.8);
+  // Bike-specific shape adjustment: larger wheels tend toward slightly wider/less-curved loaded footprints.
+  const effectiveWidthM = clamp(
+    sectionHeightM * (EFFECTIVE_WIDTH_FACTOR + radiusNormalized * 0.08),
+    0.012,
+    0.08,
+  );
+  const areaRadiusFactor = 1 + radiusNormalized * 0.08;
 
   // Primary model: contact area ≈ wheel load / inflation pressure (pneumatic support).
-  // Shape: width tracks labeled tire width; rolling length = area / width (constant area at fixed load/P).
+  // Shape: footprint width is an effective loaded width; length comes from wheel chord geometry.
   const patchForWheel = (loadN: number, pressurePa: number): { areaM2: number; lengthM: number; widthM: number; dropM: number } => {
-    const areaM2 = (loadN / Math.max(pressurePa, 1)) * CONTACT_PATCH_CASING_FACTOR;
-    const widthM = contactWidthM;
-    let lengthM = areaM2 / widthM;
-    // Very wide / low-pressure setups can look closer to round; keep area while avoiding extreme aspect ratios.
-    if (lengthM < widthM * 0.75) {
-      lengthM = widthM * 0.75;
-    }
-    const dropM = clamp(areaM2 / (2 * Math.PI * tireRadiusM), 0.0005, 0.025);
+    const areaM2 = (loadN / Math.max(pressurePa, 1)) * CONTACT_PATCH_CASING_FACTOR * areaRadiusFactor;
+    const maxDropM = clamp(sectionHeightM * 0.35, 0.004, 0.03);
+    const dropM = solveDropForArea(areaM2, tireRadiusM, effectiveWidthM, maxDropM);
+    let lengthM = 2 * Math.sqrt(Math.max(0, 2 * tireRadiusM * dropM - dropM * dropM));
+    if (lengthM < effectiveWidthM * 0.75) lengthM = effectiveWidthM * 0.75;
+    const widthM = clamp(areaM2 / Math.max(lengthM, 1e-6), sectionHeightM * 0.35, sectionHeightM * 0.95);
     return { areaM2, lengthM, widthM, dropM };
   };
 

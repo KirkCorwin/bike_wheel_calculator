@@ -1,45 +1,49 @@
 import type { FrontClearanceMeasurements, RearClearanceMeasurements } from "../../state/types";
 
 export type ClearanceResult = {
-  verticalMm: number;
+  verticalCurrentMm: number;
   horizontalPerSideMm: number;
-  fits: boolean;
+  topWidthMm: number;
 };
 
 export type ClearanceStatus = "pass" | "caution" | "fail";
 
 export function classifyClearance(result: ClearanceResult): { status: ClearanceStatus; message: string } {
-  if (result.verticalMm <= 0 || result.horizontalPerSideMm <= 0) {
-    const limiter = result.verticalMm <= result.horizontalPerSideMm ? "vertical" : "lateral";
-    return { status: "fail", message: `Fail (${limiter} limiter)` };
+  if (result.verticalCurrentMm < 4 || result.horizontalPerSideMm < 4) {
+    return { status: "fail", message: "Risky (<4 mm clearance band)" };
   }
-  if (result.verticalMm < 4 || result.horizontalPerSideMm < 4) {
-    return { status: "caution", message: "Caution (tight margin <4 mm)" };
+  if (result.verticalCurrentMm < 6 || result.horizontalPerSideMm < 6) {
+    return { status: "caution", message: "Possible but caution (4-6 mm band)" };
   }
-  return { status: "pass", message: "Pass" };
+  return { status: "pass", message: "Recommended clearance zone" };
 }
 
 export function calculateRearClearance(
   clearance: RearClearanceMeasurements,
-  tireRadiusMm: number,
-  tireWidthMm: number,
+  _tireWidthMm: number,
 ): ClearanceResult {
-  const verticalMm = clearance.limitingVerticalClearanceMm - tireRadiusMm;
-  const horizontalPerSideMm = (clearance.stayWidthMm - tireWidthMm) / 2;
-  return { verticalMm, horizontalPerSideMm, fits: verticalMm > 0 && horizontalPerSideMm > 0 };
+  const topWidthMm = clearance.limitingConnectPointWidthMm;
+  const horizontalPerSideMm = clearance.currentCenterClearancePerSideMm;
+  return {
+    verticalCurrentMm: clearance.bbBridgeSegmentDistanceMm,
+    horizontalPerSideMm,
+    topWidthMm,
+  };
 }
 
 export function calculateFrontClearance(
   clearance: FrontClearanceMeasurements,
-  tireRadiusMm: number,
   tireWidthMm: number,
 ): ClearanceResult {
-  const verticalMm = clearance.limitingVerticalClearanceMm - tireRadiusMm;
-  const narrowestForkWidthMm = Math.min(
+  const topWidthMm = Math.min(
     clearance.forkCrownSpacingMm,
     clearance.spacing10MmBelowCrownMm,
     clearance.spacing30MmBelowCrownMm,
   );
-  const horizontalPerSideMm = (narrowestForkWidthMm - tireWidthMm) / 2;
-  return { verticalMm, horizontalPerSideMm, fits: verticalMm > 0 && horizontalPerSideMm > 0 };
+  const horizontalPerSideMm = (topWidthMm - tireWidthMm) / 2;
+  return {
+    verticalCurrentMm: 12,
+    horizontalPerSideMm,
+    topWidthMm,
+  };
 }

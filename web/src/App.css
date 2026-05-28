@@ -54,11 +54,28 @@
   border-radius: 8px;
   padding: 0.6rem 0.8rem;
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.inline-toggle-button {
+  align-self: flex-start;
 }
 
 .tab-button.active {
   background: #2563eb;
   color: #fff;
+}
+
+.under-construction-tab::after {
+  content: "";
+  position: absolute;
+  left: -15%;
+  top: 48%;
+  width: 130%;
+  border-top: 2px solid #ef4444;
+  transform: rotate(-11deg);
+  pointer-events: none;
 }
 
 .tab-content {
@@ -145,10 +162,17 @@
   gap: 0.35rem;
 }
 
+.results-section-break {
+  list-style: none;
+  margin: 0.4rem 0 0.2rem -1.1rem;
+  font-weight: 600;
+}
+
 .viz {
   width: 100%;
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
+  min-height: 260px;
 }
 
 .viz-toggle-row {
@@ -170,13 +194,18 @@
 }
 
 .small-viz {
-  min-height: 180px;
+  min-height: 280px;
+}
+
+.clearance-viz {
+  min-height: 320px;
 }
 
 .tire-mini-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 180px));
   gap: 0.5rem;
+  justify-content: start;
 }
 
 .mini-strip-header {
@@ -238,4 +267,28 @@
   .viz-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.theme-basic {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.theme-basic .app-header,
+.theme-basic .box,
+.theme-basic .left-pane,
+.theme-basic .right-pane,
+.theme-basic .results-panel,
+.theme-basic .tab-button,
+.theme-basic .import-label,
+.theme-basic .field input,
+.theme-basic .field select,
+.theme-basic .viz,
+.theme-basic .mini-card,
+.theme-basic .brompton-note {
+  border-radius: 0;
+}
+
+.theme-basic .tab-button.active {
+  background: #111827;
+  color: #fff;
 }

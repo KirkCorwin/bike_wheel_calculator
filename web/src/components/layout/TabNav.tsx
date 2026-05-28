@@ -2,12 +2,13 @@ type TabKey = "tire" | "clearance" | "trail" | "pedal" | "rollover" | "disclaime
 
 const tabs: { key: TabKey; label: string }[] = [
   { key: "tire", label: "Tire Size Calculator" },
-  { key: "clearance", label: "Clearance Calculator" },
   { key: "trail", label: "Trail Calculator" },
-  { key: "pedal", label: "Pedal Clearance Calculator" },
   { key: "rollover", label: "Rollover Angle" },
-  { key: "disclaimer", label: "Disclaimer" },
+  { key: "clearance", label: "Clearance Calculator" },
+  { key: "pedal", label: "Pedal Clearance Calculator" },
+  { key: "disclaimer", label: "Settings / Disclaimer" },
 ];
+const underConstructionTabs = new Set<TabKey>(["rollover", "clearance", "pedal"]);
 
 export default function TabNav({
   activeTab,
@@ -22,7 +23,7 @@ export default function TabNav({
         <button
           key={tab.key}
           type="button"
-          className={activeTab === tab.key ? "tab-button active" : "tab-button"}
+          className={`${activeTab === tab.key ? "tab-button active" : "tab-button"} ${underConstructionTabs.has(tab.key) ? "under-construction-tab" : ""}`}
           onClick={() => setActiveTab(tab.key)}
         >
           {tab.label}

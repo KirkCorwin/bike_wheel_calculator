@@ -1,16 +1,26 @@
 import { fromMm, toMm } from "../../lib/units";
 import { useMeasurements } from "../../state/measurementsStore";
-import type { LengthUnit, TireSlot } from "../../state/types";
+import type { LengthUnit, TireSlot, WheelSize } from "../../state/types";
 
 function patchTire(prev: TireSlot[], id: number, patch: Partial<TireSlot>): TireSlot[] {
   return prev.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry));
 }
 
+function isWheelSize(value: WheelSize | undefined): value is WheelSize {
+  return Boolean(value);
+}
+
 export default function TireMiniStrip() {
   const { state, setState, wheelData } = useMeasurements();
-  const wheelSizesSorted = [...wheelData.wheelSizes].sort(
-    (a, b) => b.bsdMm - a.bsdMm || a.label.localeCompare(b.label),
-  );
+  const wheelByKey = new Map(wheelData.wheelSizes.map((wheel) => [wheel.key, wheel] as const));
+  const commonLargeKeys = ["29_mtb", "700c_road", "27_5_mtb", "650b_road", "26_mtb"];
+  const commonSmallKeys = ["24_bmx_507", "20_in", "16_in", "12_in"];
+  const commonKeySet = new Set([...commonLargeKeys, ...commonSmallKeys]);
+  const commonLarge = commonLargeKeys.map((key) => wheelByKey.get(key)).filter(isWheelSize);
+  const commonSmall = commonSmallKeys.map((key) => wheelByKey.get(key)).filter(isWheelSize);
+  const uncommon = wheelData.wheelSizes
+    .filter((wheel) => !commonKeySet.has(wheel.key))
+    .sort((a, b) => b.bsdMm - a.bsdMm || a.label.localeCompare(b.label));
   const activeVisibilityEnabled =
     state.tires.some((tire) => tire.showCard) &&
     state.tires.every((tire) => (tire.isActive ? tire.showCard : !tire.showCard));
@@ -140,11 +150,27 @@ export default function TireMiniStrip() {
                 <span>Wheel size</span>
                 <select value={tire.wheelSizeKey} onChange={(event) => onWheelChange(tire.id, event.target.value)}>
                   <option value="">None</option>
-                  {wheelSizesSorted.map((wheel) => (
-                    <option key={wheel.key} value={wheel.key}>
-                      {wheel.label} ({wheel.bsdMm} BSD)
-                    </option>
-                  ))}
+                  <optgroup label="Common Large">
+                    {commonLarge.map((wheel) => (
+                      <option key={wheel.key} value={wheel.key}>
+                        {wheel.label} ({wheel.bsdMm} BSD)
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Common Small">
+                    {commonSmall.map((wheel) => (
+                      <option key={wheel.key} value={wheel.key}>
+                        {wheel.label} ({wheel.bsdMm} BSD)
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Uncommon">
+                    {uncommon.map((wheel) => (
+                      <option key={wheel.key} value={wheel.key}>
+                        {wheel.label} ({wheel.bsdMm} BSD)
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </label>
 

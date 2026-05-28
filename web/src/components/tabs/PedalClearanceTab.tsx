@@ -9,6 +9,9 @@ export default function PedalClearanceTab() {
     <section className="tab-content">
       <div className="left-pane">
         <h3>Pedal clearance inputs</h3>
+        <p style={{ background: "#fef3c7", border: "1px solid #f59e0b", padding: "0.5rem 0.7rem", fontWeight: 700 }}>
+          UNDER CONSTRUCTION
+        </p>
         {[
           ["Crank length", "crankLengthMm", "mm"],
           ["Crank q-factor", "crankQFactorMm", "mm"],

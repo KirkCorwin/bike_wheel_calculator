@@ -1,6 +1,17 @@
 import { useMemo } from "react";
 import { computeTireDimensions } from "../../lib/geometry/tireDimensions";
+import { kgToLbs, lbsToKg, round1 } from "../../lib/units";
 import { useMeasurements } from "../../state/measurementsStore";
+
+const WEIGHT_DISTRIBUTION_PRESETS: { id: string; label: string; frontPct: number }[] = [
+  { id: "touring_38_62", label: "Touring 38/62 F/R", frontPct: 38 },
+  { id: "cruiser_42_58", label: "Cruiser 42/58 F/R", frontPct: 42 },
+  { id: "mtb_46_5_53_5", label: "MTB 46.5/53.5 F/R", frontPct: 46.5 },
+  { id: "gravel_47_53", label: "Gravel 47/53 F/R", frontPct: 47 },
+  { id: "road_48_52", label: "Road 48/52 F/R", frontPct: 48 },
+  { id: "tri_50_50", label: "Tri/TT 50/50 F/R", frontPct: 50 },
+  { id: "custom", label: "Custom", frontPct: 45 },
+];
 
 export default function FrameGeometryBox() {
   const { state, setState, wheelData } = useMeasurements();
@@ -13,6 +24,9 @@ export default function FrameGeometryBox() {
   const effectiveBbHeight = state.bike.useMeasuredBbHeight
     ? state.bike.bbHeightMeasuredMm
     : autoBbHeight;
+  const weightUnit = state.pressureModel.weightInputUnit;
+  const toDisplayWeight = (kg: number): number => (weightUnit === "lbs" ? round1(kgToLbs(kg)) : round1(kg));
+  const fromDisplayWeight = (value: number): number => (weightUnit === "lbs" ? lbsToKg(value) : value);
 
   return (
     <section className="box">
@@ -104,47 +118,107 @@ export default function FrameGeometryBox() {
       <h3>Pressure model inputs</h3>
       <div className="inline-grid">
         <label className="field">
-          <span>Rider weight (kg)</span>
-          <input
-            type="number"
-            value={state.pressureModel.riderWeightKg}
-            onChange={(event) =>
-              setState((prev) => ({
-                ...prev,
-                pressureModel: { ...prev.pressureModel, riderWeightKg: Number(event.target.value) },
-              }))
-            }
-          />
-        </label>
-        <label className="field">
-          <span>Bike + gear weight (kg)</span>
-          <input
-            type="number"
-            value={state.pressureModel.bikeAndGearWeightKg}
-            onChange={(event) =>
-              setState((prev) => ({
-                ...prev,
-                pressureModel: { ...prev.pressureModel, bikeAndGearWeightKg: Number(event.target.value) },
-              }))
-            }
-          />
-        </label>
-        <label className="field">
-          <span>Front weight distribution (%)</span>
-          <input
-            type="number"
-            value={state.pressureModel.frontWeightDistributionPct}
+          <span>Weight unit</span>
+          <select
+            value={state.pressureModel.weightInputUnit}
             onChange={(event) =>
               setState((prev) => ({
                 ...prev,
                 pressureModel: {
                   ...prev.pressureModel,
-                  frontWeightDistributionPct: Number(event.target.value),
+                  weightInputUnit: event.target.value === "lbs" ? "lbs" : "kg",
+                },
+              }))
+            }
+          >
+            <option value="kg">kg</option>
+            <option value="lbs">lbs</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Rider weight ({weightUnit})</span>
+          <input
+            type="number"
+            value={toDisplayWeight(state.pressureModel.riderWeightKg)}
+            onChange={(event) =>
+              setState((prev) => ({
+                ...prev,
+                pressureModel: {
+                  ...prev.pressureModel,
+                  riderWeightKg: fromDisplayWeight(Number(event.target.value)),
                 },
               }))
             }
           />
         </label>
+        <label className="field">
+          <span>Bike + gear weight ({weightUnit})</span>
+          <input
+            type="number"
+            value={toDisplayWeight(state.pressureModel.bikeAndGearWeightKg)}
+            onChange={(event) =>
+              setState((prev) => ({
+                ...prev,
+                pressureModel: {
+                  ...prev.pressureModel,
+                  bikeAndGearWeightKg: fromDisplayWeight(Number(event.target.value)),
+                },
+              }))
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Weight distribution preset (F/R)</span>
+          <select
+            value={state.pressureModel.weightDistributionPreset}
+            onChange={(event) => {
+              const preset = WEIGHT_DISTRIBUTION_PRESETS.find((item) => item.id === event.target.value);
+              setState((prev) => ({
+                ...prev,
+                pressureModel: {
+                  ...prev.pressureModel,
+                  weightDistributionPreset:
+                    (preset?.id as
+                      | "touring_38_62"
+                      | "cruiser_42_58"
+                      | "mtb_46_5_53_5"
+                      | "gravel_47_53"
+                      | "road_48_52"
+                      | "tri_50_50"
+                      | "custom") ?? "cruiser_42_58",
+                  frontWeightDistributionPct:
+                    preset?.id === "custom"
+                      ? prev.pressureModel.frontWeightDistributionPct
+                      : (preset?.frontPct ?? prev.pressureModel.frontWeightDistributionPct),
+                },
+              }));
+            }}
+          >
+            {WEIGHT_DISTRIBUTION_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {state.pressureModel.weightDistributionPreset === "custom" ? (
+          <label className="field">
+            <span>Custom front distribution (%)</span>
+            <input
+              type="number"
+              value={state.pressureModel.frontWeightDistributionPct}
+              onChange={(event) =>
+                setState((prev) => ({
+                  ...prev,
+                  pressureModel: {
+                    ...prev.pressureModel,
+                    frontWeightDistributionPct: Number(event.target.value),
+                  },
+                }))
+              }
+            />
+          </label>
+        ) : null}
         <label className="field">
           <span>Surface type</span>
           <select

@@ -4,7 +4,7 @@ export const VIZ_COLORS = {
 };
 
 export const CLEARANCE_VIZ = {
-  viewBox: "0 0 520 260",
+  viewBox: "0 0 520 340",
   centerX: 140,
   centerY: 170,
   maxRadiusPx: 120,

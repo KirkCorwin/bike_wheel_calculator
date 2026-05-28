@@ -1,11 +1,23 @@
 import { useMeasurements } from "../../state/measurementsStore";
 
-export default function DisclaimerTab() {
+type Props = {
+  visualStyle: "primary" | "square";
+  setVisualStyle: (style: "primary" | "square") => void;
+};
+
+export default function DisclaimerTab({ visualStyle, setVisualStyle }: Props) {
   const { state, setState } = useMeasurements();
   return (
     <section className="tab-content">
       <div className="left-pane">
-        <h3>Disclaimer</h3>
+        <h3>Settings / Disclaimer</h3>
+        <label className="field">
+          <span>Visual style</span>
+          <select value={visualStyle} onChange={(event) => setVisualStyle(event.target.value as "primary" | "square")}>
+            <option value="square">Square</option>
+            <option value="primary">Primary</option>
+          </select>
+        </label>
         <p>
           All recommendations and calculations in this tool are estimates and are provided for planning
           only.
@@ -13,9 +25,11 @@ export default function DisclaimerTab() {
         <ul>
           <li>Real tire dimensions vary by casing, pressure, rim width, and manufacturing variance.</li>
           <li>
-            Contact patch area uses `Area ≈ Load / Pressure`; width follows labeled tire width and rolling
-            length is derived from that area (not a full finite-element tire model).
+            Contact patch area uses `Area ≈ Load / Pressure`; patch length is solved from wheel-radius and
+            deflection chord geometry, then width is derived from area (not a full finite-element tire model).
           </li>
+          <li>I am still figuring out the contact patch model, so treat those numbers as rough estimates.</li>
+          <li>Nothing in this tool currently accounts for tire tread pattern.</li>
           <li>Pressure outputs are starting-point estimates, not absolute targets.</li>
           <li>PSI display rounds by default to 0.5 below 30 psi and to whole psi at 30+ psi.</li>
           <li>Patch shape and pressure outcomes vary with carcass stiffness, tread, terrain, and temperature.</li>

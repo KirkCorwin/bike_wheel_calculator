@@ -29,17 +29,26 @@ export function serializeStateToCsv(state: MeasurementsState): string {
 
   pushRow(
     rows,
-    "clearance_rear.limiting_vertical_clearance",
-    state.clearanceRear.limitingVerticalClearanceMm,
+    "clearance_rear.bb_bridge_segment_distance",
+    state.clearanceRear.bbBridgeSegmentDistanceMm,
     "mm",
   );
-  pushRow(rows, "clearance_rear.bridge_distance", state.clearanceRear.bridgeDistanceMm, "mm");
-  pushRow(rows, "clearance_rear.stay_width", state.clearanceRear.stayWidthMm, "mm");
-
   pushRow(
     rows,
-    "clearance_front.limiting_vertical_clearance",
-    state.clearanceFront.limitingVerticalClearanceMm,
+    "clearance_rear.current_nearest_limiter_distance",
+    state.clearanceRear.currentNearestLimiterDistanceMm,
+    "mm",
+  );
+  pushRow(
+    rows,
+    "clearance_rear.limiting_connect_point_width",
+    state.clearanceRear.limitingConnectPointWidthMm,
+    "mm",
+  );
+  pushRow(
+    rows,
+    "clearance_rear.current_center_clearance_per_side",
+    state.clearanceRear.currentCenterClearancePerSideMm,
     "mm",
   );
   pushRow(rows, "clearance_front.fork_crown_spacing", state.clearanceFront.forkCrownSpacingMm, "mm");
@@ -68,6 +77,8 @@ export function serializeStateToCsv(state: MeasurementsState): string {
   pushRow(rows, "pedal.drive_crank_length", state.pedal.driveCrankLength ? "1" : "0");
   pushRow(rows, "pressure.rider_weight_kg", state.pressureModel.riderWeightKg, "kg");
   pushRow(rows, "pressure.bike_and_gear_weight_kg", state.pressureModel.bikeAndGearWeightKg, "kg");
+  pushRow(rows, "pressure.weight_input_unit", state.pressureModel.weightInputUnit);
+  pushRow(rows, "pressure.weight_distribution_preset", state.pressureModel.weightDistributionPreset);
   pushRow(rows, "pressure.front_weight_distribution_pct", state.pressureModel.frontWeightDistributionPct, "%");
   pushRow(rows, "pressure.surface_type", state.pressureModel.surfaceType);
   pushRow(rows, "pressure.tire_setup", state.pressureModel.tireSetup);
@@ -111,17 +122,23 @@ export function parseCsvToState(csvText: string): MeasurementsState {
       case "bike.fork_offset":
         state.bike.forkOffsetMm = Number(value);
         return;
-      case "clearance_rear.limiting_vertical_clearance":
-        state.clearanceRear.limitingVerticalClearanceMm = Number(value);
+      case "clearance_rear.nearest_limiter_distance":
+      case "clearance_rear.current_nearest_limiter_distance":
+        state.clearanceRear.currentNearestLimiterDistanceMm = Number(value);
+        // Legacy CSVs used nearest limiter as the same top-of-tire vertical measurement.
+        state.clearanceRear.bbBridgeSegmentDistanceMm = Number(value);
         return;
-      case "clearance_rear.bridge_distance":
-        state.clearanceRear.bridgeDistanceMm = Number(value);
+      case "clearance_rear.bb_bridge_segment_distance":
+        state.clearanceRear.bbBridgeSegmentDistanceMm = Number(value);
         return;
+      case "clearance_rear.limiting_connect_point_width":
+      case "clearance_rear.bb_connect_width":
+      case "clearance_rear.seat_stay_bridge_width":
       case "clearance_rear.stay_width":
-        state.clearanceRear.stayWidthMm = Number(value);
+        state.clearanceRear.limitingConnectPointWidthMm = Number(value);
         return;
-      case "clearance_front.limiting_vertical_clearance":
-        state.clearanceFront.limitingVerticalClearanceMm = Number(value);
+      case "clearance_rear.current_center_clearance_per_side":
+        state.clearanceRear.currentCenterClearancePerSideMm = Number(value);
         return;
       case "clearance_front.fork_crown_spacing":
         state.clearanceFront.forkCrownSpacingMm = Number(value);
@@ -167,6 +184,25 @@ export function parseCsvToState(csvText: string): MeasurementsState {
         return;
       case "pressure.bike_and_gear_weight_kg":
         state.pressureModel.bikeAndGearWeightKg = Number(value);
+        return;
+      case "pressure.weight_distribution_preset":
+        if (value === "preset_42_58") {
+          state.pressureModel.weightDistributionPreset = "cruiser_42_58";
+          return;
+        }
+        state.pressureModel.weightDistributionPreset =
+          value === "touring_38_62" ||
+          value === "cruiser_42_58" ||
+          value === "mtb_46_5_53_5" ||
+          value === "gravel_47_53" ||
+          value === "road_48_52" ||
+          value === "tri_50_50" ||
+          value === "custom"
+            ? value
+            : "cruiser_42_58";
+        return;
+      case "pressure.weight_input_unit":
+        state.pressureModel.weightInputUnit = value === "lbs" ? "lbs" : "kg";
         return;
       case "pressure.front_weight_distribution_pct":
         state.pressureModel.frontWeightDistributionPct = Number(value);

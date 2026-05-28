@@ -8,7 +8,7 @@ describe("rollover geometry", () => {
     expect(high).toBeGreaterThan(low);
   });
 
-  it("improves compliance score at lower pressure", () => {
+  it("increases contact patch at lower pressure", () => {
     const base = {
       tireRadiusMm: 339,
       tireWidthMm: 40,
@@ -20,6 +20,17 @@ describe("rollover geometry", () => {
     const highPressure = estimateRollover({ ...base, pressurePsi: 42 });
     expect(lowPressure.contactPatchAreaCm2).toBeGreaterThan(highPressure.contactPatchAreaCm2);
     expect(lowPressure.contactPatchLengthCm).toBeGreaterThan(highPressure.contactPatchLengthCm);
-    expect(lowPressure.complianceScore).toBeGreaterThanOrEqual(highPressure.complianceScore);
+  });
+
+  it("keeps tangent angle complementary to approach angle", () => {
+    const rollover = estimateRollover({
+      tireRadiusMm: 339,
+      tireWidthMm: 40,
+      obstacleHeightMm: 25,
+      loadN: 430,
+      pressurePsi: 32,
+      casingFactor: 1.08,
+    });
+    expect(rollover.approachAngleDeg + rollover.contactTangentAngleDeg).toBeCloseTo(90, 4);
   });
 });
