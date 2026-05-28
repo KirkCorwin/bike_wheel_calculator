@@ -1,26 +1,54 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import TabNav, { type TabKey } from "./components/layout/TabNav";
+import TabNav, { inDevelopmentTabs, type TabKey } from "./components/layout/TabNav";
 import TireSizeTab from "./components/tabs/TireSizeTab";
 import ClearanceTab from "./components/tabs/ClearanceTab";
 import TrailTab from "./components/tabs/TrailTab";
 import PedalClearanceTab from "./components/tabs/PedalClearanceTab";
 import RolloverAngleTab from "./components/tabs/RolloverAngleTab";
 import DisclaimerTab from "./components/tabs/DisclaimerTab";
+import TerminologyTab from "./components/tabs/TerminologyTab";
 import { parseCsvToState, serializeStateToCsv } from "./state/csvIO";
 import { useMeasurements } from "./state/measurementsStore";
 import FrameGeometryBox from "./components/shared/FrameGeometryBox";
 import TireMiniStrip from "./components/shared/TireMiniStrip";
 
+const SHOW_IN_DEV_CALCULATORS_KEY = "wheel_calculator_show_in_dev_calculators";
+
+function readShowInDevelopmentCalculators(): boolean {
+  try {
+    return localStorage.getItem(SHOW_IN_DEV_CALCULATORS_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState<TabKey>("tire");
   const [visualStyle, setVisualStyle] = useState<"primary" | "square">("square");
   const [showBikeGeometryBox, setShowBikeGeometryBox] = useState(true);
+  const [showInDevelopmentCalculators, setShowInDevelopmentCalculators] = useState(
+    readShowInDevelopmentCalculators,
+  );
   const { state, setState, loadData } = useMeasurements();
 
   useEffect(() => {
     loadData().catch(console.error);
   }, [loadData]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHOW_IN_DEV_CALCULATORS_KEY, String(showInDevelopmentCalculators));
+    } catch {
+      // ignore quota / private mode
+    }
+  }, [showInDevelopmentCalculators]);
+
+  useEffect(() => {
+    if (!showInDevelopmentCalculators && inDevelopmentTabs.has(activeTab)) {
+      setActiveTab("tire");
+    }
+  }, [showInDevelopmentCalculators, activeTab]);
 
   function onExportCsv(): void {
     const csv = serializeStateToCsv(state);
@@ -72,14 +100,26 @@ function App() {
       {showBikeGeometryBox ? <FrameGeometryBox /> : null}
       <TireMiniStrip />
 
-      <TabNav activeTab={activeTab} setActiveTab={setActiveTab} />
+      <TabNav
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        showInDevelopmentCalculators={showInDevelopmentCalculators}
+      />
 
       {activeTab === "tire" && <TireSizeTab />}
       {activeTab === "clearance" && <ClearanceTab />}
       {activeTab === "trail" && <TrailTab />}
       {activeTab === "pedal" && <PedalClearanceTab />}
       {activeTab === "rollover" && <RolloverAngleTab />}
-      {activeTab === "disclaimer" && <DisclaimerTab visualStyle={visualStyle} setVisualStyle={setVisualStyle} />}
+      {activeTab === "terminology" && <TerminologyTab />}
+      {activeTab === "disclaimer" && (
+        <DisclaimerTab
+          visualStyle={visualStyle}
+          setVisualStyle={setVisualStyle}
+          showInDevelopmentCalculators={showInDevelopmentCalculators}
+          setShowInDevelopmentCalculators={setShowInDevelopmentCalculators}
+        />
+      )}
     </main>
   );
 }

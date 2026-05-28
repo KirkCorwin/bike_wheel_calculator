@@ -22,6 +22,7 @@ export function serializeStateToCsv(state: MeasurementsState): string {
     pushRow(rows, `tire.${index}.active`, tire.isActive ? "1" : "0");
     pushRow(rows, `tire.${index}.show_card`, tire.showCard ? "1" : "0");
     pushRow(rows, `tire.${index}.wheel_key`, tire.wheelSizeKey);
+    pushRow(rows, `tire.${index}.custom_bsd`, tire.customBsdMm, "mm");
     pushRow(rows, `tire.${index}.width`, tire.widthValue, tire.widthUnit);
     pushRow(rows, `tire.${index}.rim_internal`, tire.rimInternalMm, "mm");
     pushRow(rows, `tire.${index}.erto_preset`, tire.ertoPresetKey);
@@ -238,6 +239,7 @@ export function parseCsvToState(csvText: string): MeasurementsState {
           if (field === "active") tire.isActive = value === "1";
           if (field === "show_card") tire.showCard = value === "1";
           if (field === "wheel_key") tire.wheelSizeKey = value;
+          if (field === "custom_bsd") tire.customBsdMm = Number(value);
           if (field === "width") {
             tire.widthValue = Number(value);
             tire.widthUnit = unit === "in" ? "in" : "mm";

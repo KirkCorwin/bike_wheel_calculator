@@ -115,26 +115,36 @@ export default function FrameGeometryBox() {
         {" "}
         {effectiveBbHeight.toFixed(1)} mm.
       </p>
-      <h3>Pressure model inputs</h3>
-      <div className="inline-grid">
-        <label className="field">
-          <span>Weight unit</span>
-          <select
-            value={state.pressureModel.weightInputUnit}
-            onChange={(event) =>
+      <div className="section-heading-row">
+        <h3>Pressure model inputs</h3>
+        <div className="unit-toggle" role="group" aria-label="Weight unit">
+          <button
+            type="button"
+            className={weightUnit === "kg" ? "unit-toggle-btn active" : "unit-toggle-btn"}
+            onClick={() =>
               setState((prev) => ({
                 ...prev,
-                pressureModel: {
-                  ...prev.pressureModel,
-                  weightInputUnit: event.target.value === "lbs" ? "lbs" : "kg",
-                },
+                pressureModel: { ...prev.pressureModel, weightInputUnit: "kg" },
               }))
             }
           >
-            <option value="kg">kg</option>
-            <option value="lbs">lbs</option>
-          </select>
-        </label>
+            kg
+          </button>
+          <button
+            type="button"
+            className={weightUnit === "lbs" ? "unit-toggle-btn active" : "unit-toggle-btn"}
+            onClick={() =>
+              setState((prev) => ({
+                ...prev,
+                pressureModel: { ...prev.pressureModel, weightInputUnit: "lbs" },
+              }))
+            }
+          >
+            lbs
+          </button>
+        </div>
+      </div>
+      <div className="inline-grid">
         <label className="field">
           <span>Rider weight ({weightUnit})</span>
           <input

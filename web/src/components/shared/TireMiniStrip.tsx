@@ -1,3 +1,4 @@
+import { CUSTOM_WHEEL_SIZE_KEY } from "../../data/wheelSizeSelection";
 import { fromMm, toMm } from "../../lib/units";
 import { useMeasurements } from "../../state/measurementsStore";
 import type { LengthUnit, TireSlot, WheelSize } from "../../state/types";
@@ -26,15 +27,18 @@ export default function TireMiniStrip() {
     state.tires.every((tire) => (tire.isActive ? tire.showCard : !tire.showCard));
 
   function onWheelChange(tireId: number, newKey: string) {
+    const tire = state.tires.find((entry) => entry.id === tireId);
     const wheel = wheelData.wheelSizes.find((w) => w.key === newKey);
     const rimDefault = wheelData.rimDefaults.find((r) => r.wheelKey === newKey);
+    const isCustom = newKey === CUSTOM_WHEEL_SIZE_KEY;
     setState((prev) => ({
       ...prev,
       tires: patchTire(prev.tires, tireId, {
         wheelSizeKey: newKey,
-        widthValue: wheel?.defaultWidthValue ?? 0,
-        widthUnit: wheel?.defaultWidthUnit ?? "mm",
-        rimInternalMm: rimDefault?.defaultRimInternalMm ?? 19,
+        customBsdMm: isCustom ? (tire?.customBsdMm || 622) : (tire?.customBsdMm ?? 0),
+        widthValue: isCustom ? (tire?.widthValue || 28) : (wheel?.defaultWidthValue ?? 0),
+        widthUnit: isCustom ? (tire?.widthUnit ?? "mm") : (wheel?.defaultWidthUnit ?? "mm"),
+        rimInternalMm: isCustom ? (tire?.rimInternalMm || 19) : (rimDefault?.defaultRimInternalMm ?? 19),
         ertoPresetKey: "",
       }),
     }));
@@ -45,14 +49,14 @@ export default function TireMiniStrip() {
     const preferIn = rawValue < 10;
     const preferMm = rawValue >= 10;
     if (preferIn && currentUnit === "mm") {
-      // They typed a small number while unit was mm — convert the mm value to inches display
+      // They typed a small number while unit was mm - convert the mm value to inches display
       const asIn = fromMm(rawValue, "in");
       setState((prev) => ({
         ...prev,
         tires: patchTire(prev.tires, tireId, { widthValue: Number(asIn.toFixed(3)), widthUnit: "in" }),
       }));
     } else if (preferMm && currentUnit === "in") {
-      // They typed a large number while unit was in — convert to mm display
+      // They typed a large number while unit was in - convert to mm display
       const asMm = toMm(rawValue, "in");
       setState((prev) => ({
         ...prev,
@@ -113,7 +117,11 @@ export default function TireMiniStrip() {
       </div>
       <div className="tire-mini-strip">
         {state.tires.filter((t) => t.showCard).map((tire) => {
-          const wheelInfo = wheelData.wheelSizes.find((w) => w.key === tire.wheelSizeKey);
+          const wheelInfo =
+            tire.wheelSizeKey === CUSTOM_WHEEL_SIZE_KEY
+              ? undefined
+              : wheelData.wheelSizes.find((w) => w.key === tire.wheelSizeKey);
+          const isCustomWheel = tire.wheelSizeKey === CUSTOM_WHEEL_SIZE_KEY;
           return (
             <div
               key={tire.id}
@@ -171,8 +179,26 @@ export default function TireMiniStrip() {
                       </option>
                     ))}
                   </optgroup>
+                  <option value={CUSTOM_WHEEL_SIZE_KEY}>Custom (enter BSD)</option>
                 </select>
               </label>
+
+              {isCustomWheel ? (
+                <label className="field">
+                  <span>Custom BSD (mm)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={tire.customBsdMm || ""}
+                    onChange={(event) =>
+                      setState((prev) => ({
+                        ...prev,
+                        tires: patchTire(prev.tires, tire.id, { customBsdMm: Number(event.target.value) }),
+                      }))
+                    }
+                  />
+                </label>
+              ) : null}
 
               {/* Width value then unit dropdown below */}
               <label className="field">

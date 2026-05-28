@@ -27,6 +27,7 @@ export type TireSlot = {
   label: string;
   color: string;
   wheelSizeKey: string;
+  customBsdMm: number;
   isActive: boolean;
   showCard: boolean;
   widthValue: number;

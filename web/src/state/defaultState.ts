@@ -9,6 +9,7 @@ const defaultTires: TireSlot[] = tireColors.map((color, index) => ({
   isActive: index === 0,
   showCard: index < 4,
   wheelSizeKey: index === 0 ? "700c_road" : "",
+  customBsdMm: 0,
   widthValue: index === 0 ? 28 : 0,
   widthUnit: "mm",
   rimInternalMm: index === 0 ? 19 : 25,

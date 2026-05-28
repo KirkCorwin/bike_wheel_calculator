@@ -1,3 +1,4 @@
+import { resolveTireBsdMm } from "../../data/wheelSizeSelection";
 import { toMm } from "../units";
 import type { PressureModel, TireSlot, WheelSize } from "../../state/types";
 
@@ -90,8 +91,7 @@ export function computeTireDimensions(slot: TireSlot, wheelSizes: WheelSize[]): 
       outerDiameterMm: 0,
     };
   }
-  const wheel = wheelSizes.find((w) => w.key === slot.wheelSizeKey);
-  const bsdMm = wheel?.bsdMm ?? 0;
+  const bsdMm = resolveTireBsdMm(slot, wheelSizes);
   const nominalWidthMm = toMm(slot.widthValue, slot.widthUnit);
   const widthMm = nominalWidthMm * rimWidthFactor(slot.rimInternalMm);
   const outerDiameterMm = bsdMm + 2 * widthMm;

@@ -3,9 +3,16 @@ import { useMeasurements } from "../../state/measurementsStore";
 type Props = {
   visualStyle: "primary" | "square";
   setVisualStyle: (style: "primary" | "square") => void;
+  showInDevelopmentCalculators: boolean;
+  setShowInDevelopmentCalculators: (show: boolean) => void;
 };
 
-export default function DisclaimerTab({ visualStyle, setVisualStyle }: Props) {
+export default function DisclaimerTab({
+  visualStyle,
+  setVisualStyle,
+  showInDevelopmentCalculators,
+  setShowInDevelopmentCalculators,
+}: Props) {
   const { state, setState } = useMeasurements();
   return (
     <section className="tab-content">
@@ -18,6 +25,17 @@ export default function DisclaimerTab({ visualStyle, setVisualStyle }: Props) {
             <option value="primary">Primary</option>
           </select>
         </label>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={showInDevelopmentCalculators}
+            onChange={(event) => setShowInDevelopmentCalculators(event.target.checked)}
+          />
+          Show in-development calculators
+        </label>
+        <p className="settings-hint">
+          When off, Rollover, Clearance, and Pedal tabs are hidden from the tab bar (still WIP when shown).
+        </p>
         <p>
           All recommendations and calculations in this tool are estimates and are provided for planning
           only.

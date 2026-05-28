@@ -18,6 +18,43 @@
   padding: 1rem;
 }
 
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.section-heading-row h3 {
+  margin: 0;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.unit-toggle-btn {
+  border: none;
+  background: #fff;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: #0f172a;
+}
+
+.unit-toggle-btn.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.unit-toggle-btn + .unit-toggle-btn {
+  border-left: 1px solid #cbd5e1;
+}
+
 .inline-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -120,6 +157,65 @@
 .field {
   display: block;
   margin-bottom: 0.55rem;
+}
+
+.settings-hint {
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.terminology-tab h3 {
+  margin-top: 0;
+}
+
+.terminology-tab h3:not(:first-child) {
+  margin-top: 1.25rem;
+}
+
+.term-glossary {
+  margin: 0;
+}
+
+.term-glossary dt {
+  font-weight: 600;
+  color: #0f172a;
+  margin-top: 0.65rem;
+}
+
+.term-glossary dt:first-child {
+  margin-top: 0;
+}
+
+.term-glossary dd {
+  margin: 0.2rem 0 0 0;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.term-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.term-list li + li {
+  margin-top: 0.45rem;
+}
+
+.term-formula {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  margin: 0.5rem 0;
+}
+
+.theme-basic .term-formula {
+  border-radius: 0;
 }
 
 .checkbox-row {
@@ -289,6 +385,16 @@
 }
 
 .theme-basic .tab-button.active {
+  background: #111827;
+  color: #fff;
+}
+
+.theme-basic .unit-toggle,
+.theme-basic .unit-toggle-btn {
+  border-radius: 0;
+}
+
+.theme-basic .unit-toggle-btn.active {
   background: #111827;
   color: #fff;
 }
