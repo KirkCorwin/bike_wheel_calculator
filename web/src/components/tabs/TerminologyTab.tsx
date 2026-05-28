@@ -17,7 +17,10 @@ export default function TerminologyTab() {
           <dt>PSI</dt>
           <dd>Pounds per square inch - tire pressure. Bar and kPa are other common units; this app outputs PSI estimates.</dd>
           <dt>Q-factor</dt>
-          <dd>Horizontal distance between pedal spindle centers. Wider Q can help heel clearance on some frames.</dd>
+          <dd>
+            Horizontal width between the outside face of the crank arms where the pedals are threaded in -
+            determines width of feet when pedalling, and can affect pedal strikes in cornering.
+          </dd>
           <dt>TT / Tri</dt>
           <dd>Time trial / triathlon - bike category often using steeper angles and different weight distribution than endurance road.</dd>
           <dt>F/R</dt>
