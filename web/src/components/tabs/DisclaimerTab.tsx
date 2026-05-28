@@ -1,0 +1,52 @@
+import { useMeasurements } from "../../state/measurementsStore";
+
+export default function DisclaimerTab() {
+  const { state, setState } = useMeasurements();
+  return (
+    <section className="tab-content">
+      <div className="left-pane">
+        <h3>Disclaimer</h3>
+        <p>
+          All recommendations and calculations in this tool are estimates and are provided for planning
+          only.
+        </p>
+        <ul>
+          <li>Real tire dimensions vary by casing, pressure, rim width, and manufacturing variance.</li>
+          <li>
+            Contact patch area uses `Area ≈ Load / Pressure`; width follows labeled tire width and rolling
+            length is derived from that area (not a full finite-element tire model).
+          </li>
+          <li>Pressure outputs are starting-point estimates, not absolute targets.</li>
+          <li>PSI display rounds by default to 0.5 below 30 psi and to whole psi at 30+ psi.</li>
+          <li>Patch shape and pressure outcomes vary with carcass stiffness, tread, terrain, and temperature.</li>
+          <li>Clearance and pedal-strike behavior can change with suspension flex and riding posture.</li>
+          <li>Handling compensation suggestions are not fit advice and may not suit every rider.</li>
+          <li>Validate all changes physically and test safely in real conditions before aggressive riding.</li>
+        </ul>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={state.pressureModel.highPrecisionPsi}
+            onChange={(event) =>
+              setState((prev) => ({
+                ...prev,
+                pressureModel: {
+                  ...prev.pressureModel,
+                  highPrecisionPsi: event.target.checked,
+                },
+              }))
+            }
+          />
+          Use 0.1 psi precision for all pressure displays
+        </label>
+      </div>
+      <div className="right-pane">
+        <h3>Pedal solver behavior</h3>
+        <p>
+          In the pedal tab, check the values you want to drive and keep the others constrained. Example:
+          constrain lean angle at 20 deg and clearance at 10 mm, then drive crank length to find a target.
+        </p>
+      </div>
+    </section>
+  );
+}

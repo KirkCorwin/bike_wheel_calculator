@@ -1,0 +1,17 @@
+key,label,bsd_mm,default_length_unit,category,default_width_value,default_width_unit,brompton_note
+36_in,36",787,in,other,1.95,in,
+32_in,32",686,in,other,1.95,in,
+750d,750D,660,mm,road,1.85,in,
+27_iso,27",630,in,road,1.25,in,
+700c_road,700c,622,mm,road,28,mm,
+29_mtb,29",622,in,mtb,2.4,in,
+700d,700D,583,mm,road,28,mm,
+650b_road,650b,584,mm,road,47,mm,
+27_5_mtb,27.5",584,in,mtb,2.3,in,
+650c,650c,571,mm,road,38,mm,
+26_mtb,26",559,in,mtb,1.95,in,
+20_in,20",406,in,kids,2.125,in,
+16_brompton,16" Brompton,349,in,kids,1.5,in,Brompton hub spacing is non-standard. Replacement wheels require modification or lacing to Brompton hubs.
+18_in,18",355,in,kids,2.125,in,
+16_in,16",305,in,kids,2.125,in,
+12_in,12",203,in,kids,2.125,in,
